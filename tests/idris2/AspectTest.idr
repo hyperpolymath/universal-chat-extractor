@@ -116,22 +116,31 @@ allSuites =
 
     -- ---------- No banned file patterns ----------
     -- TS iterates over a list; we expand to one test per name for clearer reports.
+    -- JS policy is Bun > Deno > pnpm: only Node.js and yarn are banned.
+    -- package.json is allowed (and required for JS deps) when pinned by
+    -- bun.lock; pnpm-lock.yaml is allowed. Node-only lockfiles stay banned.
 
-  , test "aspect/policy: banned file must not exist - package.json" $ do
-      ok <- fileExists "package.json"
-      assertTrue "package.json must not exist" (not ok)
+  , test "aspect/policy: package.json is allowed only with bun.lock" $ do
+      hasManifest <- fileExists "package.json"
+      hasBunLock <- fileExists "bun.lock"
+      assertTrue "package.json must be pinned by bun.lock"
+        (not hasManifest || hasBunLock)
 
   , test "aspect/policy: banned file must not exist - package-lock.json" $ do
       ok <- fileExists "package-lock.json"
-      assertTrue "package-lock.json must not exist" (not ok)
+      assertTrue "package-lock.json must not exist (Node.js is banned)" (not ok)
+
+  , test "aspect/policy: banned file must not exist - npm-shrinkwrap.json" $ do
+      ok <- fileExists "npm-shrinkwrap.json"
+      assertTrue "npm-shrinkwrap.json must not exist (Node.js is banned)" (not ok)
 
   , test "aspect/policy: banned file must not exist - yarn.lock" $ do
       ok <- fileExists "yarn.lock"
-      assertTrue "yarn.lock must not exist" (not ok)
+      assertTrue "yarn.lock must not exist (yarn is banned)" (not ok)
 
   , test "aspect/policy: banned file must not exist - bun.lockb" $ do
       ok <- fileExists "bun.lockb"
-      assertTrue "bun.lockb must not exist" (not ok)
+      assertTrue "bun.lockb must not exist (use the text bun.lock)" (not ok)
 
   , test "aspect/policy: banned file must not exist - node_modules" $ do
       ok <- fileExists "node_modules"
